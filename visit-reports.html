@@ -275,6 +275,28 @@
     let allReports = [];
     let filteredReports = [];
 
+    // ===== تقييد الفروع حسب المستخدم =====
+    // الفرع بيتقارن من غير كلمة "فرع" عشان "فرع سوهاج" و "سوهاج" يتطابقوا
+    function normBranch(b) {
+      return String(b || '').replace(/^\s*فرع\s+/, '').trim();
+    }
+
+    // بترجّع null لو المستخدم يشوف كل الفروع (admin)، أو قايمة الفروع المسموحة
+    function getAllowedBranches() {
+      const role = localStorage.getItem('userRole');
+      if (role === 'admin') return null;
+
+      const raw = localStorage.getItem('userBranches');
+      let list = [];
+      try {
+        const parsed = JSON.parse(raw);
+        list = Array.isArray(parsed) ? parsed : [parsed];
+      } catch (e) {
+        list = raw ? String(raw).split(',') : [];
+      }
+      return list.map(normBranch).filter(Boolean);
+    }
+
     async function init() {
       const userId = localStorage.getItem('loggedInUserId');
       if (!userId) {
@@ -291,7 +313,10 @@
 
         if (error) throw error;
 
-        allReports = data || [];
+        const allowed = getAllowedBranches();
+        allReports = (data || []).filter(r =>
+          allowed === null || allowed.includes(normBranch(r.branch))
+        );
         updateStats(allReports);
         applyFilters();
       } catch (err) {

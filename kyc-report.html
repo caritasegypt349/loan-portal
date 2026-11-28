@@ -21,6 +21,10 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid 
 .report-head h1{font-size:20px;margin:0}.report-head h2{font-size:14px;margin:3px}.report-section{font-weight:700;background:#eee;padding:4px;margin-top:6px;font-size:11px}
 .report-meta{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin:4px 0}.meta{border:1px solid #aaa;padding:3px;font-size:9px;line-height:1.12;overflow-wrap:anywhere;word-break:break-word}.meta.long{grid-column:1/-1}
 .report-table{page-break-inside:avoid}.report-table tr{page-break-inside:avoid}.report-table td,.report-table th{padding:3px;font-size:9px}.sign{display:grid;grid-template-columns:1fr 1fr;gap:25px;text-align:center;font-size:9px;margin-top:7px}.sign div{border-top:1px solid #555;padding-top:3px}
+.sla-box{border:1px solid #aaa;margin-top:5px;padding:3px 5px;font-size:7.5px;line-height:1.25;page-break-inside:avoid}
+.sla-box .sla-title{font-weight:700;font-size:8.5px;text-align:center;background:#eee;margin:-3px -5px 3px;padding:2px}
+.sla-box .sla-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px 10px}
+.sla-box b{font-weight:700}
 .data-check{font-size:11px;background:#f0f8f8;padding:8px;margin:8px 0;border-radius:6px;border-left:3px solid #16a085}
 .data-check b{color:#0d5a47}
 @media(max-width:750px){.grid,.grid2{grid-template-columns:1fr}.card{padding:13px}}
@@ -133,7 +137,18 @@ html,body{background:#fff!important;margin:0!important;padding:0!important}
 <div class="report-section">بيانات العمل والنشاط والدخل</div><div class="report-meta" id="reportWork"></div>
 <div class="report-section">KYC Checklist</div><table class="report-table"><thead><tr><th>بند التحقق</th><th>النتيجة</th></tr></thead><tbody id="reportChecklist"></tbody></table>
 <div class="report-section">المخاطر والملاحظات</div><table class="report-table"><tr><th>مستوى المخاطر</th><td id="rRisk"></td></tr><tr><th>GPS</th><td id="rGps"></td></tr><tr><th>نسبة الاستكمال</th><td id="rPercent"></td></tr><tr><th>النتيجة</th><td id="rResult"></td></tr><tr><th>الملاحظات</th><td id="rNotes"></td></tr></table>
-<div style="font-size:9px;margin-top:5px">أقر بصحة كافة البيانات المدونة أعلاه وأتحمل المسؤولية المدنية والجنائية في حالة عدم صحة أي من تلك البيانات.</div>
+<div class="sla-box">
+<div class="sla-title">ملخص اتفاقية وميثاق مستوى الخدمة للعملاء (SLA)</div>
+<div class="sla-grid">
+<div>• <b>القنوات الإلكترونية والسداد:</b> متاحة 24/7 بجاهزية لا تقل عن 99% شهرياً، وإخطار مسبق بالصيانة قبل 24 ساعة.</div>
+<div>• <b>خدمة العملاء 24 ساعة:</b> 01272150997 – micro-credit@caritas-egypt.org – رد مبدئي خلال ساعتين مع رقم متابعة.</div>
+<div>• <b>مدد الحل:</b> الاستفسارات (رصيد/أقساط/سداد): فوري حتى 24 ساعة – مشكلات السداد الإلكتروني: 72 ساعة عمل.</div>
+<div>• <b>تحديث البيانات / بطاقة ميزة:</b> حتى 15 يوم عمل – الشكاوى المالية أو التعاقدية المعقدة: حتى 5 أيام عمل.</div>
+<div>• <b>الأمان:</b> سرية تامة للبيانات، والجمعية لا تطلب أبداً الرقم السري لبطاقة ميزة أو رموز التحقق (OTP).</div>
+<div>• <b>التصعيد:</b> وحدة حماية حقوق العملاء بالجمعية، ثم الاتحاد المصري للتمويل متناهي الصغر (MSMEF) أو الهيئة العامة للرقابة المالية (FRA).</div>
+</div>
+</div>
+<div style="font-size:9px;margin-top:5px">أقر بصحة كافة البيانات المدونة أعلاه وأتحمل المسؤولية المدنية والجنائية في حالة عدم صحة أي من تلك البيانات، كما أقر باطلاعي على اتفاقية مستوى الخدمة (SLA) وفهمي لما ورد بها.</div>
 <div class="sign"><div>اسم العميل / التوقيع<br><br>............................</div><div>اسم الموظف / التوقيع<br><br>............................</div></div>
 <div class="sign"><div>اسم المراجع / التوقيع<br><br>............................</div><div>تاريخ المراجعة<br><br><span id="rReviewDate"></span></div></div>
 </div></div>
@@ -183,7 +198,7 @@ const maxHeight=1040;
 const actualHeight=box.scrollHeight;
 
 if(actualHeight>maxHeight){
-  const scale=Math.max(0.70, Math.min(1, maxHeight/actualHeight));
+  const scale=Math.max(0.62, Math.min(1, maxHeight/actualHeight));
   box.style.zoom=scale;
 }
 }

@@ -10,13 +10,23 @@
   const GUARANTOR_MAX_DAYS = 50;  // تنبيه الضامن لو الاستعلام أقدم من كده
   const WARNING_TEXT = 'يجب الانتباه إلى تاريخ الاستعلام قبل الصرف';
 
+  const MIN_SCORE = 650;          // تنبيه لو التقييم الرقمي أقل من كده
+  const SCORE_TEXT = 'تقييم الاستعلام محتاج مراجعة';
+
+  // ألوان حالات المراجعة: أول قاعدة تنطبق هي اللي بتتاخد، وأي حالة تانية = برتقالي (تحت الإجراء)
+  const STATUS_COLORS = [
+    ['dm-none', /لم تتم المراجعة/],
+    ['dm-no', /مرفوض|الغاء|إلغاء|ملغي|أكبر من الحد/],
+    ['dm-ok', /مقبول|تمت الموافقة/]
+  ];
+
   // ===== الحقول: [العنوان، اسم العمود، النوع] =====
   const CLIENT = [
     ['الاسم', 'اسم_العميل|اسم_العميل_من_التقييم'],
     ['رقم البطاقة', 'رقم البطاقة العميل'],
     ['الاسم من I-Score', 'الاسم_من_الاي_سكور'],
     ['نتيجة التقييم', 'نتيجة_التقييم'],
-    ['التقييم الرقمي', 'التقييم_الرقمى'],
+    ['التقييم الرقمي', 'التقييم_الرقمى', 'score'],
     ['تاريخ الاستعلام', 'تاريخ_استعلام_العميل', 'inquiry:' + CLIENT_MAX_DAYS],
     ['تعليق الاستعلام', 'تعليق_استعلام_العميل', 'long'],
     ['رقم الحساب', 'رقم_الحساب_من_التقييم'],
@@ -27,7 +37,7 @@
     ['رقم البطاقة', 'رقم بطاقة الضامن'],
     ['الاسم من I-Score', 'اسم_الضامن_من_الاي_سكور'],
     ['نتيجة التقييم', 'نتيجة_تقييم_الضامن'],
-    ['التقييم الرقمي', 'تقييم_رقمى_الضامن'],
+    ['التقييم الرقمي', 'تقييم_رقمى_الضامن', 'score'],
     ['تاريخ الاستعلام', 'تاريخ_استعلام_الضامن', 'inquiry:' + GUARANTOR_MAX_DAYS],
     ['تعليق الاستعلام', 'تعليق_استعلام_الضامن', 'long']
   ];
@@ -77,13 +87,19 @@
   }
 
   function field(row, [label, keys, type = '']) {
-    const raw = read(row, keys);
+    let raw = read(row, keys);
+    if (type.startsWith('inquiry:') && String(raw).startsWith('1900-01-01')) raw = null;
     let value = raw === null ? '—' : esc(raw);
     let cls = 'dm-field', extra = '';
 
     if (type === 'long') cls += ' dm-long';
     if (type === 'date' && raw !== null) value = esc(new Date(raw).toLocaleDateString('ar-EG'));
     if (type === 'bool') value = raw === true || raw === 'true' ? '✓ نعم' : '✗ لا';
+
+    if (type === 'score' && raw !== null && Number(raw) > 0 && Number(raw) < MIN_SCORE) {
+      cls += ' dm-long dm-old';
+      extra = `<div class="dm-warn">⚠️ ${SCORE_TEXT} (أقل من ${MIN_SCORE})</div>`;
+    }
 
     if (type.startsWith('inquiry:')) {
       cls += ' dm-long';
@@ -106,7 +122,8 @@
 
   function review(row, [title, decisionKey, notesKey]) {
     const d = read(row, decisionKey), n = read(row, notesKey);
-    return `<div class="dm-review"><h4>${title}</h4><strong>${d === null ? '—' : esc(d)}</strong>
+    const color = d === null ? 'dm-none' : (STATUS_COLORS.find(([, re]) => re.test(d)) || ['dm-wait'])[0];
+    return `<div class="dm-review ${color}"><h4>${title}</h4><strong>${d === null ? '—' : esc(d)}</strong>
       <p>${n === null ? 'لا توجد ملاحظات' : esc(n)}</p></div>`;
   }
 
@@ -139,9 +156,14 @@
   #dmOverlay .dm-note{font-size:12px;color:#9a6700}
   #dmOverlay .dm-wide{grid-column:1/-1}
   #dmOverlay .dm-reviews{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-  #dmOverlay .dm-review{background:#f4f6f8;border-radius:6px;padding:10px;overflow-wrap:anywhere}
+  #dmOverlay .dm-review{background:var(--bg);border:1px solid var(--line);border-top:5px solid var(--line);border-radius:6px;padding:10px;overflow-wrap:anywhere}
+  #dmOverlay .dm-review strong{color:var(--ink)}
+  #dmOverlay .dm-ok{--bg:#e6f5ea;--line:#2e7d32;--ink:#1b5e20}
+  #dmOverlay .dm-no{--bg:#fdecec;--line:#c62828;--ink:#b71c1c}
+  #dmOverlay .dm-wait{--bg:#fff4e0;--line:#e08600;--ink:#8a4b00}
+  #dmOverlay .dm-none{--bg:#eef1f4;--line:#9aa5b1;--ink:#4a5563}
   #dmOverlay h4{font-size:13px;color:#657386;margin-bottom:4px}
-  #dmOverlay .dm-review p{font-size:13px;margin-top:6px;white-space:pre-wrap}
+  #dmOverlay .dm-review p{font-size:14px;margin-top:8px;padding:8px;background:#fff;border-right:3px solid var(--line);border-radius:4px;white-space:pre-wrap}
   #dmOverlay footer{display:flex;gap:12px;align-items:center;justify-content:center;padding:10px;border-top:1px solid #dde3ea;background:#fff;font-size:13px}
   @media (max-width:720px){#dmOverlay{padding:0}#dmOverlay .dm-window{max-height:100%;height:100%;border-radius:0}#dmOverlay .dm-body{grid-template-columns:1fr}}
   `;

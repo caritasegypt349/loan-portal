@@ -9,8 +9,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="styles.css">
   <style>
-    /* كل الـ CSS كما هو بدون تغيير */
+    /* ألوان الصفحة */
+    :root { --page-1: #8e44ad; --page-2: #8e44ad; --page-3: #1c3f66; --page-4: #142433; --page-5: #f8f9fa; --page-6: #e0e0e0; --page-7: #9b59b6; --page-8: rgba(52,152,219,0.1); --page-9: #f0f4f8; --page-10: #e3f2fd; --page-11: rgba(52,152,219,0.4); }
     body { 
       font-family: 'Tajawal', 'Segoe UI', Tahoma, sans-serif; 
       background:
@@ -21,62 +23,6 @@
       margin: 0; 
       padding: 20px; 
       min-height: 100vh; 
-    }
-    .top-header {
-      max-width: 1900px;
-      margin: 0 auto 18px;
-      background: linear-gradient(135deg, #8e44ad 0%, #1c3f66 100%);
-      border-radius: 14px;
-      padding: 14px 22px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      box-shadow: 0 10px 30px -10px rgba(15, 40, 70, 0.4);
-    }
-    .top-header .brand { display: flex; align-items: center; gap: 10px; }
-    .top-header .brand img { height: 34px; width: auto; filter: drop-shadow(0 2px 6px rgba(15, 40, 70, 0.25)); }
-    .top-header .brand span { color: white; font-weight: 800; font-size: 14px; }
-    .top-header .nav-actions { display: flex; gap: 10px; }
-    .top-header .nav-actions a, .top-header .nav-actions button {
-      background: rgba(255,255,255,0.15);
-      color: white;
-      border: 1px solid rgba(255,255,255,0.35);
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-      font-family: 'Tajawal', sans-serif;
-      transition: background 0.2s ease;
-    }
-    .top-header .nav-actions a:hover, .top-header .nav-actions button:hover {
-      background: rgba(255,255,255,0.28);
-    }
-    .container { 
-      max-width: 1900px; 
-      margin: 0 auto; 
-      background: white; 
-      padding: 25px; 
-      border-radius: 12px; 
-      box-shadow: 0 10px 40px rgba(15, 40, 70, 0.18);
-      position: relative;
-      overflow: hidden;
-    }
-    .container::before {
-      content: "";
-      position: absolute;
-      top: 0; right: 0; left: 0;
-      height: 4px;
-      background: linear-gradient(90deg, #8e44ad 0%, #1c3f66 50%, #8e44ad 100%);
-    }
-    h2 { 
-      text-align: center; 
-      color: #142433; 
-      margin-top: 0; 
-      font-size: 26px; 
-      font-weight: 800;
-      margin-bottom: 10px; 
     }
     .stats { 
       display: flex; 
@@ -93,86 +39,6 @@
       box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4); 
       transition: transform 0.3s; 
     }
-    .stat-card:hover { 
-      transform: translateY(-5px); 
-    }
-    .stat-card .label { 
-      font-size: 14px; 
-      opacity: 0.9; 
-    }
-    .stat-card .value { 
-      font-size: 24px; 
-      font-weight: bold; 
-      margin-top: 5px; 
-    }
-    .filters { 
-      display: grid; 
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
-      gap: 15px; 
-      margin: 20px 0; 
-      padding: 15px; 
-      background: #f8f9fa; 
-      border-radius: 8px; 
-    }
-    .filter-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-    .filter-label {
-      font-size: 13px;
-      font-weight: bold;
-      color: #2c3e50;
-      margin-bottom: 2px;
-    }
-    select, input { 
-      width: 100%; 
-      padding: 10px; 
-      border: 2px solid #e0e0e0; 
-      border-radius: 6px; 
-      transition: all 0.3s; 
-      font-size: 14px; 
-    }
-    select:focus, input:focus { 
-      outline: none; 
-      border-color: #9b59b6; 
-      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1); 
-    }
-    .committee-filter {
-      position: relative;
-      grid-column: span 2;
-    }
-    .committee-dropdown {
-      position: absolute;
-      top: 100%;
-      right: 0;
-      background: white;
-      border: 2px solid #9b59b6;
-      border-radius: 6px;
-      max-height: 300px;
-      overflow-y: auto;
-      width: 100%;
-      z-index: 100;
-      display: none;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-    }
-    .committee-dropdown.show {
-      display: block;
-    }
-    .committee-item {
-      padding: 8px 12px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .committee-item:hover {
-      background: #f0f4f8;
-    }
-    .committee-item input[type="checkbox"] {
-      width: auto;
-      margin: 0;
-    }
     .committee-toggle {
       padding: 10px;
       border: 2px solid #e0e0e0;
@@ -181,43 +47,12 @@
       background: white;
       text-align: right;
     }
-    .committee-toggle:hover {
-      border-color: #9b59b6;
-    }
-    table { 
-      width: 100%; 
-      border-collapse: collapse; 
-      margin-top: 20px; 
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1); 
-    }
-    th, td { 
-      border: 1px solid #e0e0e0; 
-      padding: 12px 8px; 
-      text-align: right; 
-      font-size: 13px; 
-    }
     th { 
       background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%); 
       color: white; 
       position: sticky; 
       top: 0; 
       z-index: 10; 
-    }
-    th input, th select { 
-      width: 95%; 
-      padding: 6px; 
-      margin-top: 8px; 
-      border: 1px solid #fff; 
-      border-radius: 4px; 
-      font-size: 12px; 
-      background: rgba(255,255,255,0.95); 
-    }
-    tr:nth-child(even) { 
-      background-color: #f8f9fa; 
-    }
-    tr:hover:not(.detail-row) { 
-      background-color: #e3f2fd; 
-      transition: background-color 0.3s; 
     }
     .expand-btn { 
       background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%); 
@@ -228,46 +63,6 @@
       cursor: pointer; 
       transition: all 0.3s; 
       font-weight: bold; 
-    }
-    .actions-cell {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 150px;
-    }
-    .actions-cell button {
-      width: 100%;
-      margin: 0;
-      white-space: nowrap;
-    }
-    .expand-btn:hover { 
-      transform: scale(1.1); 
-      box-shadow: 0 4px 12px rgba(52, 152, 219, 0.4); 
-    }
-    .history-btn {
-      background: linear-gradient(135deg, #a3813f 0%, #6b5628 100%);
-      color: white;
-      border: none;
-      padding: 4px 6px;
-      border-radius: 4px;
-      cursor: pointer;
-      transition: all 0.3s;
-      font-weight: bold;
-      font-size: 10px;
-      white-space: nowrap;
-    }
-    .history-btn:hover {
-      transform: scale(1.05);
-      box-shadow: 0 4px 12px rgba(107, 86, 40, 0.4);
-    }
-    .history-btn.disabled {
-      background: #e8e8e8;
-      color: #aaa;
-      cursor: not-allowed;
-    }
-    .history-btn.disabled:hover {
-      transform: none;
-      box-shadow: none;
     }
     .loading { 
       text-align: center; 
@@ -300,8 +95,6 @@
       color: #9b59b6;
       margin-top: 4px;
     }
-    /* -------------------------------------- */
-    /* ألوان المقبول والمرفوض */
     .approved-cell {
       background-color: #e6ffe6; 
       color: #008000; 
@@ -318,9 +111,6 @@
       border-radius: 4px;
       display: inline-block;
     }
-    /* -------------------------------------- */
-    /* تنسيقات التفاصيل */
-    /* زر التعديل */
     .edit-btn {
       background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%); 
       color: white; 
@@ -337,7 +127,6 @@
       transform: scale(1.05);
       box-shadow: 0 4px 12px rgba(243, 156, 18, 0.4);
     }
-    /* Modal Styles */
     .modal { 
       display: none; 
       position: fixed; 
@@ -415,7 +204,6 @@
       border-top: 2px solid #b3d3ed;
       box-shadow: 0 -6px 14px rgba(0,0,0,0.08);
     }
-    /* زر التصدير */
     .export-btn {
       background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
       color: white;
@@ -432,18 +220,6 @@
       transform: scale(1.05);
       box-shadow: 0 4px 12px rgba(155, 89, 182, 0.4);
     }
-  
-    /* ========== تجاوب الشاشة (Responsive) ========== */
-    .table-wrapper {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      max-width: 100%;
-      border-radius: 8px;
-    }
-    .table-wrapper table {
-      min-width: 900px;
-    }
-
     @media (max-width: 900px) {
       body { padding: 12px; }
       .container { padding: 15px; }
@@ -477,7 +253,6 @@
         grid-template-columns: 1fr !important;
       }
     }
-
     @media (max-width: 520px) {
       .filters { grid-template-columns: 1fr; }
       .stats { grid-template-columns: 1fr 1fr !important; }
@@ -488,7 +263,6 @@
         font-size: 12px;
       }
     }
-
   </style>
   <script src="details-modal.js"></script>
 </head>
